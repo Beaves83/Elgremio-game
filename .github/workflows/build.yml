@@ -1,0 +1,36 @@
+name: Compilar el juego
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@v4
+
+      - name: Preparar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Compilar
+        run: npm run build
+
+      - name: Guardar los archivos compilados
+        uses: actions/upload-artifact@v4
+        with:
+          name: elgremio-dist
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
